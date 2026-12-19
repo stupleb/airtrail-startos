@@ -40,7 +40,7 @@ When someone else can't sign in, run **Reset User Password** while AirTrail is r
 
 ### When another service asks to read your flights
 
-A service on your server that works with AirTrail, such as Dawarich, asks for access instead of needing an API key copied into it. A task appears on AirTrail's page naming the service, and usually whose account it is for. Open it, choose the AirTrail account whose flights that service may read, and approve, or deny the request. The service can only read; it never changes your flights. The key it gets is listed under that account's **Settings → Security** in AirTrail, where deleting it ends the access.
+A service on your server that works with AirTrail, such as Dawarich, asks for access instead of needing an API key copied into it. A task appears, on AirTrail's page or on that service's own, saying which service asks and usually whose account it is for. Open it, choose the AirTrail account whose flights that service may read (when the service names an account, it is already selected, so check it is the one you mean), and approve, or deny the request. The service can only read; it never changes your flights. The key it gets is listed under that account's **Settings → Security** in AirTrail, where deleting it ends the access.
 
 ### Calendar feed
 

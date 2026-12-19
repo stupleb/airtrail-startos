@@ -1,4 +1,4 @@
-import { T } from '@start9labs/start-sdk'
+import { T, z } from '@start9labs/start-sdk'
 import { DependentKey, storeJson } from '../fileModels/store.json'
 import { i18n } from '../i18n'
 import { sdk } from '../sdk'
@@ -67,6 +67,7 @@ export const approveAccess = sdk.Action.withInput(
           default: null,
         }
       }),
+      account: Value.hidden(z.string().nullish()),
       decision: Value.union({
         name: i18n('Decision'),
         description: i18n(
@@ -93,7 +94,19 @@ export const approveAccess = sdk.Action.withInput(
     })
   },
 
-  async () => null,
+  // A task names an account by username; the user submits the form.
+  async ({ effects, prefill, caller }) => {
+    const username = prefill?.account?.trim().toLowerCase()
+    if (caller !== null || !username) return null
+    const user = (await withDb(effects, listAirtrailUsers)).find(
+      (u) => u.username.toLowerCase() === username,
+    )
+    return user
+      ? {
+          decision: { selection: 'approve' as const, value: { user: user.id } },
+        }
+      : null
+  },
 
   async ({ effects, input, caller }) => {
     if (caller !== null) {

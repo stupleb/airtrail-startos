@@ -1,18 +1,18 @@
 import { IMPOSSIBLE, VersionInfo } from '@start9labs/start-sdk'
 
 export const current = VersionInfo.of({
-  version: '3.15.1:0',
+  version: '3.15.1:1',
   releaseNotes: {
     en_US:
-      'Updated AirTrail to 3.15.1, with fixes: the map opens faster on large logs, sign-in works on older x64 CPUs, and a first start without internet comes up and downloads its data on the next start. [Release notes](https://github.com/johanohly/AirTrail/releases/tag/v3.15.1)',
+      'A service asking to read an AirTrail account can now show the Approve Access task on its own page and open it with the account it names already selected.',
     es_ES:
-      'AirTrail actualizado a 3.15.1, con correcciones: el mapa se abre más rápido con historiales grandes, el inicio de sesión funciona en CPU x64 antiguas y un primer inicio sin internet arranca y descarga sus datos en el siguiente inicio. [Notas de la versión](https://github.com/johanohly/AirTrail/releases/tag/v3.15.1)',
+      'Un servicio que solicita leer una cuenta de AirTrail ahora puede mostrar la tarea «Aprobar acceso» en su propia página y abrirla con la cuenta que indica ya seleccionada.',
     de_DE:
-      'AirTrail auf 3.15.1 aktualisiert, mit Korrekturen: Die Karte öffnet sich bei großen Flugbüchern schneller, die Anmeldung funktioniert auf älteren x64-CPUs, und ein erster Start ohne Internet läuft an und lädt seine Daten beim nächsten Start herunter. [Versionshinweise](https://github.com/johanohly/AirTrail/releases/tag/v3.15.1)',
+      'Ein Dienst, der ein AirTrail-Konto lesen möchte, kann die Aufgabe „Zugriff genehmigen“ jetzt auf seiner eigenen Seite anzeigen und sie mit dem von ihm genannten Konto als Auswahl öffnen.',
     pl_PL:
-      'Zaktualizowano AirTrail do wersji 3.15.1, z poprawkami: mapa otwiera się szybciej przy dużej liczbie lotów, logowanie działa na starszych procesorach x64, a pierwsze uruchomienie bez internetu startuje i pobiera dane przy następnym uruchomieniu. [Informacje o wydaniu](https://github.com/johanohly/AirTrail/releases/tag/v3.15.1)',
+      'Usługa prosząca o odczyt konta AirTrail może teraz pokazać zadanie „Zatwierdź dostęp” na własnej stronie i otworzyć je z już wybranym kontem, które wskazała.',
     fr_FR:
-      'AirTrail mis à jour vers 3.15.1, avec des correctifs : la carte s’ouvre plus vite sur les gros historiques, la connexion fonctionne sur les anciens processeurs x64, et un premier démarrage sans internet se lance et télécharge ses données au démarrage suivant. [Notes de version](https://github.com/johanohly/AirTrail/releases/tag/v3.15.1)',
+      "Un service qui demande à lire un compte AirTrail peut désormais afficher la tâche « Approuver l’accès » sur sa propre page et l'ouvrir avec le compte qu'il indique déjà sélectionné.",
   },
   migrations: {
     up: async ({ effects }) => {},
