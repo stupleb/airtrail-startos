@@ -1,49 +1,13 @@
 // Run by node from /app/startos; README.md § Actions describes each STARTOS_* variable.
-import { randomBytes, randomInt } from 'node:crypto'
-import { readFileSync } from 'node:fs'
-import { hash } from '@node-rs/argon2'
-import { argon2id } from 'hash-wasm'
+import { randomInt } from 'node:crypto'
 import pg from 'pg'
 
 const task = process.env.STARTOS_TASK
 const username = process.env.STARTOS_USERNAME
 const userId = process.env.STARTOS_USER_ID
-const password = process.env.STARTOS_PASSWORD
+const passwordHash = process.env.STARTOS_PASSWORD_HASH
 const apply = process.env.STARTOS_APPLY === 'true'
 const strict = process.env.STARTOS_STRICT === 'true'
-
-// AirTrail's supportsNativeArgon2: the x64 @node-rs/argon2 build crashes without SSSE3 and SSE4.1.
-const nativeArgon2 = () => {
-  if (process.arch !== 'x64') return true
-  try {
-    const flags = readFileSync('/proc/cpuinfo', 'utf8')
-      .match(/^flags\s*:(.*)$/m)?.[1]
-      ?.trim()
-      .split(/\s+/)
-    return !flags || (flags.includes('ssse3') && flags.includes('sse4_1'))
-  } catch {
-    return true
-  }
-}
-
-// AirTrail's hashArgon2, src/lib/server/utils/hash.ts.
-const hashPassword = (value) =>
-  nativeArgon2()
-    ? hash(value.normalize('NFKC'), {
-        memoryCost: 19456,
-        timeCost: 2,
-        outputLen: 32,
-        parallelism: 1,
-      })
-    : argon2id({
-        password: value.normalize('NFKC'),
-        salt: randomBytes(16),
-        memorySize: 19456,
-        iterations: 2,
-        hashLength: 32,
-        parallelism: 1,
-        outputType: 'encoded',
-      })
 
 // The id format of lucia's generateId(15), which AirTrail's sign-up uses.
 const newUserId = () => {
@@ -68,7 +32,7 @@ async function setOwner() {
   if (!owner) {
     await client.query(
       'INSERT INTO "user" (id, username, display_name, password, is_owner) VALUES ($1, $2, $2, $3, true)',
-      [newUserId(), username, await hashPassword(password)],
+      [newUserId(), username, passwordHash],
     )
     console.log(`STARTOS_USERNAME=${username}`)
     return 0
@@ -96,7 +60,7 @@ async function setOwner() {
   // Ends the account's sessions in the same statement, as AirTrail's admin.js reset does.
   await client.query(
     'WITH updated AS (UPDATE "user" SET username = $1, password = $2 WHERE id = $3 RETURNING id) DELETE FROM session WHERE user_id IN (SELECT id FROM updated)',
-    [name, await hashPassword(password), owner.id],
+    [name, passwordHash, owner.id],
   )
   console.log(`STARTOS_USERNAME=${name}`)
   return 0
@@ -107,7 +71,7 @@ async function resetUser() {
     rows: [user],
   } = await client.query(
     'WITH updated AS (UPDATE "user" SET password = $1 WHERE id = $2 AND NOT is_owner RETURNING id, username), signed_out AS (DELETE FROM session WHERE user_id IN (SELECT id FROM updated)) SELECT username FROM updated',
-    [await hashPassword(password), userId],
+    [passwordHash, userId],
   )
   if (!user) {
     console.error(`STARTOS_USER_MISSING=${userId}`)

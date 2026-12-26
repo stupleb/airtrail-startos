@@ -1,7 +1,8 @@
 {
   "name": "airtrail-startos",
   "dependencies": {
-    "@start9labs/start-sdk": "5.0.1"
+    "@start9labs/start-sdk": "5.0.1",
+    "hash-wasm": "4.13.0"
   },
   "overrides": {
     "@start9labs/start-sdk": "$@start9labs/start-sdk"

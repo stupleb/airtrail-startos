@@ -24,7 +24,7 @@ Confirm the tag exists for `amd64` and `arm64` before pinning it, and read every
    ```
 
    - `docker/entrypoint.sh` runs as-is, and the `migrate` oneshot runs `docker/migrate.js` itself before `setup` runs `assets/accounts.mjs`. A new variable `.env.example` marks as required goes into `appEnv` in `startos/utils.ts`.
-   - `assets/accounts.mjs` writes `user` rows directly. It depends on the `user` table and its owner/role check constraint (`prisma/`), on `createUser` in `src/lib/server/utils/auth.ts`, on the Argon2 options and the native-or-WebAssembly choice in `src/lib/server/utils/hash.ts`, and on the `session` table it clears on a password change, as `docker/admin.js` does. `usernameRegex` in `startos/utils.ts` copies `usernameSchema` from `src/lib/zod/user.ts`.
+   - `assets/accounts.mjs` writes `user` rows directly. It depends on the `user` table and its owner/role check constraint (`prisma/`), on `createUser` in `src/lib/server/utils/auth.ts`, on the Argon2 options in `src/lib/server/utils/hash.ts`, which `hashPassword` in `startos/utils.ts` copies, and on the `session` table it clears on a password change, as `docker/admin.js` does. `usernameRegex` in `startos/utils.ts` copies `usernameSchema` from `src/lib/zod/user.ts`.
    - `ORIGIN` stays unset only while the cross-site check (`src/lib/server/security/csrf.ts`, called from `src/hooks.server.ts`) compares against the request's own origin, and nothing reads it but the session cookie's `secure` flag and the demo seed (`grep -rnw ORIGIN src`).
 
 4. Build, install over an existing instance, and check the Web Interface health check, a sign-in, adding a flight, and both actions while AirTrail runs.

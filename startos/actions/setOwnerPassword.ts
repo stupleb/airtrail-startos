@@ -5,6 +5,7 @@ import {
   credentialsResult,
   getLiveOwnerUsername,
   getRandomPassword,
+  hashPassword,
   runAccountsScript,
   usernameRegex,
   withOwnerPasswordLock,
@@ -76,7 +77,7 @@ export const setOwnerPassword = sdk.Action.withInput(
         const res = await runAccountsScript(effects, postgresPassword, {
           STARTOS_TASK: 'set-owner',
           STARTOS_USERNAME: username,
-          STARTOS_PASSWORD: password,
+          STARTOS_PASSWORD_HASH: await hashPassword(password),
           STARTOS_APPLY: 'true',
           STARTOS_STRICT: 'true',
         })

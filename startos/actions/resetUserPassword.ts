@@ -5,6 +5,7 @@ import {
   credentialsResult,
   getRandomPassword,
   listOtherUsers,
+  hashPassword,
   runAccountsScript,
 } from '../utils'
 
@@ -57,7 +58,7 @@ export const resetUserPassword = sdk.Action.withInput(
     const res = await runAccountsScript(effects, postgresPassword, {
       STARTOS_TASK: 'reset-user',
       STARTOS_USER_ID: input.userId,
-      STARTOS_PASSWORD: password,
+      STARTOS_PASSWORD_HASH: await hashPassword(password),
     })
     if (res.stderr.includes('STARTOS_USER_MISSING')) {
       throw new Error(i18n('That account no longer exists'))

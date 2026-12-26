@@ -50,7 +50,7 @@ Two images, both used unmodified, run as two processes plus two setup steps.
 Start order: `postgres` → `migrate` → `setup` → `owner-applied` (clears the pending-password flag if the stored password is still the one `setup` applied) → `airtrail` and `reconcile-dependent-keys`. The last drops the keys and requests of services that are no longer installed, and forgets keys a user deleted in AirTrail.
 
 - **`migrate`** runs upstream's migration runner (`node docker/migrate.js`).
-- **`setup`** reads `store.json` when it runs, under the same in-process lock Set Owner Password takes, and passes the owner's credentials to `assets/accounts.mjs`, which creates the owner on an empty database and applies a password Set Owner Password could not apply itself. The script runs on the image's own Node.js and its `pg`, `@node-rs/argon2` and `hash-wasm` modules, and hashes passwords with AirTrail's own Argon2 settings, in WebAssembly on x64 CPUs without SSE4.1 as AirTrail does.
+- **`setup`** reads `store.json` when it runs, under the same in-process lock Set Owner Password takes, and passes the owner's credentials to `assets/accounts.mjs`, which creates the owner on an empty database and applies a password Set Owner Password could not apply itself. The script runs on the image's own Node.js and its `pg` module. It stores a hash the package computes with `hash-wasm` and AirTrail's own Argon2 settings, which AirTrail's native and WebAssembly hashing both verify.
 - **`airtrail`** runs upstream's entrypoint unchanged: it gives `/app/uploads` to uid 1000, drops to that user, runs the migrations again (none are pending by then), and starts the server on port 3000.
 
 The actions run `accounts.mjs` in a temporary `accounts` subcontainer of the AirTrail image, and read usernames with `psql` in a temporary `query-database` subcontainer of the PostgreSQL image.
@@ -136,7 +136,7 @@ Two actions for people, both about passwords, and three hidden ones for other se
 - **Repeat safety:** each run replaces that account's password.
 - **Outputs:** the account's username and the new password, to hand to that person; they can change it under **Settings → Security** in AirTrail.
 
-`accounts.mjs` takes its job from `STARTOS_TASK`: `set-owner` (with `STARTOS_USERNAME`, `STARTOS_PASSWORD`, and `STARTOS_APPLY` — whether to change an owner that exists — and `STARTOS_STRICT` — whether a taken username fails rather than being skipped) or `reset-user` (with `STARTOS_USER_ID` and `STARTOS_PASSWORD`). It prints `STARTOS_USERNAME=` with the account's resulting username, and on failure one of `STARTOS_DB_UNREACHABLE`, `STARTOS_USERNAME_TAKEN` or `STARTOS_USER_MISSING`.
+`accounts.mjs` takes its job from `STARTOS_TASK`: `set-owner` (with `STARTOS_USERNAME`, `STARTOS_PASSWORD_HASH`, and `STARTOS_APPLY` — whether to change an owner that exists — and `STARTOS_STRICT` — whether a taken username fails rather than being skipped) or `reset-user` (with `STARTOS_USER_ID` and `STARTOS_PASSWORD_HASH`). It prints `STARTOS_USERNAME=` with the account's resulting username, and on failure one of `STARTOS_DB_UNREACHABLE`, `STARTOS_USERNAME_TAKEN` or `STARTOS_USER_MISSING`.
 
 ### Access for other services (hidden)
 
