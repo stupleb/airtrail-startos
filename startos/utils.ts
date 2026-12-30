@@ -1,5 +1,6 @@
 import { T, utils } from '@start9labs/start-sdk'
-import { createHash } from 'crypto'
+import { createHash, randomBytes } from 'crypto'
+import { argon2id } from 'hash-wasm'
 import { DependentKey, storeJson } from './fileModels/store.json'
 import { i18n } from './i18n'
 import { sdk } from './sdk'
@@ -39,6 +40,18 @@ export const appMounts = sdk.Mounts.of()
     readonly: false,
   })
   .mountAssets({ subpath: null, mountpoint: ASSETS_PATH })
+
+// AirTrail's hashArgon2 (src/lib/server/utils/hash.ts), whose native and WebAssembly hashes verify each other.
+export const hashPassword = (password: string) =>
+  argon2id({
+    password: password.normalize('NFKC'),
+    salt: randomBytes(16),
+    memorySize: 19456,
+    iterations: 2,
+    hashLength: 32,
+    parallelism: 1,
+    outputType: 'encoded',
+  })
 
 export function getRandomPassword(): string {
   return utils.getDefaultString({ charset: 'a-z,A-Z,0-9', len: 32 })

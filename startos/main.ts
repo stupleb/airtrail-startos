@@ -2,6 +2,7 @@ import { storeJson } from './fileModels/store.json'
 import { i18n } from './i18n'
 import { sdk } from './sdk'
 import {
+  hashPassword,
   ASSETS_PATH,
   DB_USER,
   appEnv,
@@ -102,7 +103,9 @@ export const main = sdk.setupMain(async ({ effects }) => {
                     ...env,
                     STARTOS_TASK: 'set-owner',
                     STARTOS_USERNAME: s?.ownerUsername,
-                    STARTOS_PASSWORD: s?.ownerPassword,
+                    STARTOS_PASSWORD_HASH: s?.ownerPassword
+                      ? await hashPassword(s.ownerPassword)
+                      : undefined,
                     STARTOS_APPLY: applied ? 'true' : 'false',
                   },
                 },
